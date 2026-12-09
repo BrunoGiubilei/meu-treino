@@ -18,12 +18,6 @@ export function bindEvents() {
     const session = state.cur;
     const exercise = session ? (state.plan[session.w] || []).find(item => item.id === id) : undefined;
 
-    if (action !== 'discard') ui.confirmingDiscard = false;
-    if (action !== 'history-delete') ui.confirmingHistoryDelete = false;
-    if (action !== 'remove-exercise') ui.confirmingRemove = '';
-    if (action !== 'delete-treino' && action !== 'delete-ficha') ui.confirmingDelete = '';
-    if (action !== 'sync-use-remote' && action !== 'sync-keep-local') ui.confirmingSync = '';
-
     const handler = actions[action];
     const result = handler ? handler({ id, index, value, field, session, exercise }) : undefined;
     if (result === false) return;

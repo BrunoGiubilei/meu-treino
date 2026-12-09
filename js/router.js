@@ -34,13 +34,9 @@ export function currentHash() {
   }
 }
 
-/** Os "1º toque" de confirmação não devem sobreviver a uma troca de tela. */
-function resetConfirmations() {
-  ui.confirmingDiscard = false;
-  ui.confirmingHistoryDelete = false;
-  ui.confirmingRemove = '';
-  ui.confirmingDelete = '';
-  ui.confirmingSync = '';
+/** Diálogos abertos não devem sobreviver a uma troca de tela. */
+function resetTransientUi() {
+  ui.confirm = null;
 }
 
 /**
@@ -48,7 +44,7 @@ function resetConfirmations() {
  * ou aponta para algo que não existe mais (nesse caso fica na tela inicial).
  */
 export function applyRoute(hash) {
-  resetConfirmations();
+  resetTransientUi();
   const match = /^#\/([^/]+)(?:\/(.+))?$/.exec(hash || '');
   const name = match ? match[1] : '';
   let param = '';

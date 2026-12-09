@@ -1,15 +1,31 @@
 {
+  "id": "./",
   "name": "Meu Treino",
   "short_name": "Treino",
-  "start_url": "./index.html",
+  "description": "Registro de treinos de academia, offline, com sugestão de progressão de carga e sincronização opcional entre aparelhos.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1113",
-  "theme_color": "#1d4ed8",
+  "background_color": "#fefbff",
+  "theme_color": "#fefbff",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

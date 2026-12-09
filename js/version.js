@@ -8,7 +8,8 @@
      já existe uma versão mais nova instalada: basta fechar e abrir o app.
    ========================================================= */
 
-const VERSION_PATTERN = /const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/;
+// ancorado no início da linha: o comentário do sw.js também cita "const APP_VERSION = '...'"
+const VERSION_PATTERN = /^const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/m;
 
 export const appVersion = { loaded: '', active: '' };
 

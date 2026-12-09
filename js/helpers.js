@@ -2,7 +2,7 @@
    Meu Treino — Funções auxiliares: formatação, treinos/fichas, aviso rápido, menus recolhíveis.
    ========================================================= */
 
-import { COLOR_KEYS, DEFAULT_REPS_LOW, LEGACY_IDS, TOAST_DURATION_MS } from './config.js';
+import { COLOR_KEYS, DEFAULT_REPS_LOW, LEGACY_IDS, TOAST_ACTION_DURATION_MS, TOAST_DURATION_MS } from './config.js';
 import { state } from './state.js';
 import { openPanels, ui } from './ui.js';
 
@@ -131,13 +131,37 @@ export function nextWorkoutIn(ficha) {
   return ids[(ids.indexOf(last.w) + 1) % ids.length];
 }
 
+/**
+ * Mostra uma mensagem rápida (snackbar) embaixo da tela.
+ * Com `undo`, aparece o botão "Desfazer", que restaura o estado guardado em ui.undo.
+ */
+export function showSnackbar(message, { actionLabel = '', action = 'undo', undo = null } = {}) {
+  const toast = $('#toast');
+  ui.undo = undo;
+  toast.innerHTML = `<span class="toast-message">${escapeHtml(message)}</span>` +
+    (actionLabel ? `<button data-action="${escapeHtml(action)}">${escapeHtml(actionLabel)}</button>` : '');
+  toast.style.display = 'flex';
+  clearTimeout(ui.toastTimeout);
+  const duration = actionLabel ? TOAST_ACTION_DURATION_MS : TOAST_DURATION_MS;
+  ui.toastTimeout = setTimeout(() => { toast.style.display = 'none'; ui.undo = null; }, duration);
+}
+
 /** Mostra uma mensagem rápida no topo da tela. */
 export function showToast(message) {
+  showSnackbar(message);
+}
+
+/** Esconde o aviso atual (o "Desfazer" deixa de valer). */
+export function hideSnackbar() {
   const toast = $('#toast');
-  toast.textContent = message;
-  toast.style.display = 'block';
+  if (toast) toast.style.display = 'none';
   clearTimeout(ui.toastTimeout);
-  ui.toastTimeout = setTimeout(() => { toast.style.display = 'none'; }, TOAST_DURATION_MS);
+  ui.undo = null;
+}
+
+/** Guarda o estado atual para o "Desfazer" do snackbar e devolve o registro. */
+export function snapshotForUndo(route) {
+  return { json: JSON.stringify(state), route };
 }
 
 /** Acha um treino do histórico pela data (que serve de identificador). */

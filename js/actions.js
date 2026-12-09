@@ -4,8 +4,9 @@
 
 import { adoptRemote, cloud, pushPending, saveSyncMeta, setToken, syncNow } from './cloud.js';
 import { COLOR_KEYS, HISTORY_PAGE, HOLD_STEP_SECONDS, LOAD_STEP_KEY, LOAD_STEPS, MAX_HISTORY, TOKEN_KEY } from './config.js';
-import { $, createEntry, displayName, findFicha, findHistoryWorkout, getEntry, moveWorkoutToFicha, repsLowerBound, repsUpperBound, showToast, togglePanel, workoutName } from './helpers.js';
+import { $, createEntry, displayName, findFicha, findHistoryWorkout, getEntry, hideSnackbar, historyName, moveWorkoutToFicha, repsLowerBound, repsUpperBound, showSnackbar, showToast, snapshotForUndo, togglePanel, workoutName } from './helpers.js';
 import { startRest, stopRest } from './rest.js';
+import { applyRoute, currentHash } from './router.js';
 import { setTheme } from './theme.js';
 import { normalizeState, setState, state } from './state.js';
 import { openPanels, ui } from './ui.js';
@@ -204,18 +205,53 @@ export const actions = {
 
   // abre o diálogo de confirmação; o descarte acontece em 'discard-confirm'
   'discard'() {
-    ui.dialog = 'discard';
+    if (!state.cur) return false;
+    ui.confirm = {
+      title: 'Descartar treino?',
+      text: `${workoutName(state.cur.w)} em andamento será apagado e nada vai para o histórico.`,
+      confirmLabel: 'Descartar',
+      danger: true,
+      action: 'discard-confirm',
+    };
   },
 
   'discard-confirm'() {
     state.cur = null;
-    ui.dialog = '';
     stopRest();
   },
 
   'overlay-close'() {
     ui.sheet = null;
-    ui.dialog = '';
+    ui.confirm = null;
+  },
+
+  // executa a ação guardada no diálogo de confirmação aberto
+  'confirm-ok'(payload) {
+    const confirm = ui.confirm;
+    if (!confirm) {
+      // diálogo órfão (a tela mudou por baixo): fecha em vez de ficar preso aberto
+      const dialog = document.querySelector('#overlay');
+      if (dialog && dialog.open) dialog.close();
+      return false;
+    }
+    ui.confirm = null;
+    const handler = actions[confirm.action];
+    return handler ? handler(payload) : undefined;
+  },
+
+  // recarrega a página para ativar uma versão nova do app
+  'reload-app'() {
+    location.reload();
+  },
+
+  // restaura o estado guardado antes da última remoção
+  'undo'() {
+    const undo = ui.undo;
+    if (!undo) return false;
+    hideSnackbar();
+    setState(JSON.parse(undo.json));
+    // aplica a tela de origem já agora; o syncHash seguinte acerta o endereço
+    if (undo.route) applyRoute(undo.route);
   },
 
   // ----- treino em andamento -----
@@ -309,15 +345,31 @@ export const actions = {
     openPanels['ed:' + id] = true;   // o novo exercício já aparece aberto para preencher
   },
 
-  // 1º toque pede confirmação; 2º toque remove
+  // pede confirmação; a remoção acontece em 'remove-exercise-confirm'
   'remove-exercise'({ index }) {
-    const key = ui.editingTreino + ':' + index;
-    if (ui.confirmingRemove !== key) {
-      ui.confirmingRemove = key;
-      return;
-    }
-    ui.confirmingRemove = '';
-    state.plan[ui.editingTreino].splice(+index, 1);
+    const exercise = state.plan[ui.editingTreino] && state.plan[ui.editingTreino][+index];
+    if (!exercise) return false;
+    ui.confirm = {
+      title: 'Remover exercício?',
+      text: `"${exercise.n}" será removido deste treino.`,
+      confirmLabel: 'Remover',
+      danger: true,
+      action: 'remove-exercise-confirm',
+      payload: { index },
+    };
+  },
+
+  'remove-exercise-confirm'({ index }) {
+    const undo = snapshotForUndo(currentHash());
+    const [removed] = state.plan[ui.editingTreino].splice(+index, 1);
+    if (removed) showSnackbar(`"${removed.n}" removido`, { actionLabel: 'Desfazer', undo });
+  },
+
+  // medida do exercício: repetições ou segundos (botão segmentado do editor)
+  'set-unit'({ index, value }) {
+    const exercise = state.plan[ui.editingTreino] && state.plan[ui.editingTreino][+index];
+    if (!exercise) return false;
+    exercise.u = value === 's' ? 's' : 'rep';
   },
 
   'add-alt'({ index }) {
@@ -377,18 +429,28 @@ export const actions = {
     [ficha.treinos[from], ficha.treinos[to]] = [ficha.treinos[to], ficha.treinos[from]];
   },
 
-  // Remove o treino (2º toque confirma). O histórico dele é mantido.
+  // Pede confirmação; a remoção acontece em 'delete-treino-confirm'. O histórico é mantido.
   'delete-treino'() {
     const id = ui.editingTreino;
     if (state.cur && state.cur.w === id) {
       showToast('Há um treino em andamento. Conclua ou descarte antes de remover.');
       return false;
     }
-    if (ui.confirmingDelete !== 'treino:' + id) {
-      ui.confirmingDelete = 'treino:' + id;
-      return;
-    }
-    ui.confirmingDelete = '';
+    const treino = state.treinos[id];
+    if (!treino) return false;
+    ui.confirm = {
+      title: 'Remover treino?',
+      text: `"${treino.nome}" será removido. O histórico dele é mantido.`,
+      confirmLabel: 'Remover',
+      danger: true,
+      action: 'delete-treino-confirm',
+    };
+  },
+
+  'delete-treino-confirm'() {
+    const undo = snapshotForUndo(currentHash());
+    const id = ui.editingTreino;
+    const treino = state.treinos[id];
     delete state.plan[id];
     delete state.treinos[id];
     state.fichas.forEach(ficha => {
@@ -396,21 +458,30 @@ export const actions = {
     });
     ui.editingTreino = '';
     ui.currentView = 'home';
-    showToast('Treino removido (o histórico foi mantido)');
+    showSnackbar(`"${treino ? treino.nome : 'Treino'}" removido`, { actionLabel: 'Desfazer', undo });
   },
 
-  // Remove a ficha (2º toque confirma). Os treinos dela ficam em "Sem ficha".
+  // Pede confirmação; a remoção acontece em 'delete-ficha-confirm'. Os treinos ficam em "Sem ficha".
   'delete-ficha'() {
+    const ficha = findFicha(ui.editingFicha);
+    if (!ficha) return false;
+    ui.confirm = {
+      title: 'Remover ficha?',
+      text: `"${ficha.nome}" será removida. Os treinos não são apagados: ficam em "Sem ficha".`,
+      confirmLabel: 'Remover',
+      danger: true,
+      action: 'delete-ficha-confirm',
+    };
+  },
+
+  'delete-ficha-confirm'() {
+    const undo = snapshotForUndo(currentHash());
     const id = ui.editingFicha;
-    if (ui.confirmingDelete !== 'ficha:' + id) {
-      ui.confirmingDelete = 'ficha:' + id;
-      return;
-    }
-    ui.confirmingDelete = '';
-    state.fichas = state.fichas.filter(ficha => ficha.id !== id);
+    const ficha = findFicha(id);
+    state.fichas = state.fichas.filter(item => item.id !== id);
     ui.editingFicha = '';
     ui.currentView = 'home';
-    showToast('Ficha removida. Os treinos ficaram em "Sem ficha".');
+    showSnackbar(`"${ficha ? ficha.nome : 'Ficha'}" removida`, { actionLabel: 'Desfazer', undo });
   },
 
   // ----- histórico -----
@@ -427,19 +498,27 @@ export const actions = {
     ui.currentView = 'history-edit';
   },
 
-  // Apaga o treino aberto (pede 2º toque para confirmar)
+  // Pede confirmação; a exclusão acontece em 'history-delete-confirm'
   'history-delete'() {
-    if (!ui.confirmingHistoryDelete) {
-      ui.confirmingHistoryDelete = true;
-      return;
-    }
-    ui.confirmingHistoryDelete = false;
+    const workout = findHistoryWorkout(ui.editingWorkoutD);
+    if (!workout) return false;
+    const date = new Date(workout.d).toLocaleDateString('pt-BR');
+    ui.confirm = {
+      title: 'Apagar este treino?',
+      text: `${historyName(workout)} de ${date} será apagado do histórico.`,
+      confirmLabel: 'Apagar',
+      danger: true,
+      action: 'history-delete-confirm',
+    };
+  },
 
+  'history-delete-confirm'() {
+    const undo = snapshotForUndo(currentHash());
     const workout = findHistoryWorkout(ui.editingWorkoutD);
     if (workout) {
       state.hist = state.hist.filter(item => item !== workout);
       workout.it.forEach(item => syncLastFor(item.n));
-      showToast('Treino apagado');
+      showSnackbar('Treino apagado', { actionLabel: 'Desfazer', undo });
     }
     ui.editingWorkoutD = null;
     ui.currentView = 'history';
@@ -501,27 +580,48 @@ export const actions = {
     return false;
   },
 
-  // Troca os dados deste aparelho pelos da nuvem (pede 2º toque para confirmar)
+  // Troca os dados deste aparelho pelos da nuvem (com confirmação)
   'sync-use-remote'() {
-    if (!cloud.conflict || !cloud.conflict.remote) return;
-    if (ui.confirmingSync !== 'remote') {
-      ui.confirmingSync = 'remote';
-      return;
-    }
-    ui.confirmingSync = '';
+    if (!cloud.conflict || !cloud.conflict.remote) return false;
+    ui.confirm = {
+      title: 'Usar os dados da nuvem?',
+      text: 'Os dados deste aparelho serão substituídos pela cópia da nuvem. Antes, uma cópia dos atuais é guardada no aparelho.',
+      confirmLabel: 'Trocar',
+      danger: true,
+      action: 'sync-use-remote-confirm',
+    };
+  },
+
+  'sync-use-remote-confirm'() {
+    if (!cloud.conflict || !cloud.conflict.remote) return false;
     adoptRemote(cloud.conflict.remote);
     showToast('Dados da nuvem carregados');
   },
 
-  // Mantém os dados deste aparelho e grava por cima da nuvem (2º toque, se a nuvem tiver dados)
+  // Mantém os dados deste aparelho e grava por cima da nuvem (com confirmação, se a nuvem tiver dados)
   'sync-keep-local'() {
-    if (!cloud.conflict) return;
+    if (!cloud.conflict) return false;
     const remote = cloud.conflict.remote;
-    if (remote && ui.confirmingSync !== 'local') {
-      ui.confirmingSync = 'local';
+    if (remote) {
+      ui.confirm = {
+        title: 'Substituir a nuvem?',
+        text: 'Os dados guardados na nuvem serão substituídos pelos deste aparelho.',
+        confirmLabel: 'Substituir',
+        danger: true,
+        action: 'sync-keep-local-confirm',
+      };
       return;
     }
-    ui.confirmingSync = '';
+    cloud.conflict = null;
+    cloud.meta = { rev: 0, dirty: true };
+    saveSyncMeta();
+    cloud.status = 'idle';
+    pushPending();
+  },
+
+  'sync-keep-local-confirm'() {
+    if (!cloud.conflict) return false;
+    const remote = cloud.conflict.remote;
     cloud.conflict = null;
     cloud.meta = { rev: remote ? remote.rev : 0, dirty: true };
     saveSyncMeta();

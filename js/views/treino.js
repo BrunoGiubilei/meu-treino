@@ -18,30 +18,35 @@ export function renderTreinoEdit() {
     `<option value="${escapeHtml(ficha.id)}"${current && current.id === ficha.id ? ' selected' : ''}>${escapeHtml(ficha.nome)}</option>`)).join('');
   const swatches = COLOR_KEYS.map((colorKey, index) =>
     `<button class="swatch workout-${colorKey}${treino.cor === index ? ' selected' : ''}" data-action="set-color" data-value="${index}" aria-label="Cor ${index + 1}" aria-pressed="${treino.cor === index}"></button>`).join('');
-  const confirming = ui.confirmingDelete === 'treino:' + id;
   const count = state.plan[id].length;
 
   return `
     <div class="header">
-      <button data-action="home" aria-label="Início">←</button>
+      <button class="icon-button" data-action="home" aria-label="Voltar ao início">←</button>
       <div>
-        <h1>Configurar treino</h1>
+        <h1>${escapeHtml(treino.nome)}</h1>
         <small>${count} ${count === 1 ? 'exercício' : 'exercícios'}</small>
       </div>
     </div>
     <div class="card workout-${workoutColorKey(id)}">
-      <label>Nome<input data-field="tn" value="${escapeHtml(treino.nome)}"></label>
-      <div class="spacer-small"></div>
-      <label>Descrição (opcional)<input data-field="td" value="${escapeHtml(treino.desc)}" placeholder="Ex.: Pernas e core"></label>
-      <div class="spacer-small"></div>
-      <label>Ficha<select data-field="tf">${options}</select></label>
-      <div class="spacer-small"></div>
+      <label class="field">
+        <input data-field="tn" value="${escapeHtml(treino.nome)}" placeholder=" ">
+        <span>Nome</span>
+      </label>
+      <label class="field">
+        <input data-field="td" value="${escapeHtml(treino.desc)}" placeholder=" ">
+        <span>Descrição (opcional)</span>
+      </label>
+      <label class="field">
+        <select data-field="tf">${options}</select>
+        <span>Ficha</span>
+      </label>
       <small>Cor</small>
       <div class="swatches">${swatches}</div>
     </div>
-    <button class="btn-full" data-action="edit" data-value="${escapeHtml(id)}">Editar lista de exercícios</button>
+    <button class="tonal btn-full" data-action="edit" data-value="${escapeHtml(id)}">Editar lista de exercícios</button>
     <div class="spacer-small"></div>
-    <button class="btn-full${confirming ? ' primary' : ''}" style="--accent: var(--color-B)" data-action="delete-treino">${confirming ? 'Confirmar: remover este treino' : 'Remover treino'}</button>
+    <button class="btn-full" data-action="delete-treino">Remover treino</button>
     <small>O histórico deste treino é mantido.</small>`;
 }
 
@@ -49,19 +54,18 @@ export function renderFichaEdit() {
   const ficha = findFicha(ui.editingFicha);
   if (!ficha) return renderHome();   // a ficha não existe mais
 
-  const confirming = ui.confirmingDelete === 'ficha:' + ficha.id;
-
   let html = `
     <div class="header">
-      <button data-action="home" aria-label="Início">←</button>
+      <button class="icon-button" data-action="home" aria-label="Voltar ao início">←</button>
       <div>
-        <h1>Editar ficha</h1>
-        <small>${ficha.treinos.length} ${ficha.treinos.length === 1 ? 'treino' : 'treinos'}</small>
+        <h1>${escapeHtml(ficha.nome)}</h1>
+        <small>Editar ficha · ${ficha.treinos.length} ${ficha.treinos.length === 1 ? 'treino' : 'treinos'}</small>
       </div>
     </div>
-    <div class="card">
-      <label>Nome da ficha<input data-field="fn" value="${escapeHtml(ficha.nome)}"></label>
-    </div>
+    <label class="field">
+      <input data-field="fn" value="${escapeHtml(ficha.nome)}" placeholder=" ">
+      <span>Nome da ficha</span>
+    </label>
     <h2>Treinos</h2>`;
 
   ficha.treinos.forEach((id, index) => {
@@ -72,8 +76,8 @@ export function renderFichaEdit() {
           <button class="btn-side" data-action="treino-edit" data-value="${escapeHtml(id)}">Configurar</button>
         </div>
         <div class="row">
-          <button data-action="move-treino" data-index="${index}" data-value="up" aria-label="Subir"${index === 0 ? ' disabled' : ''}>↑</button>
-          <button data-action="move-treino" data-index="${index}" data-value="down" aria-label="Descer"${index === ficha.treinos.length - 1 ? ' disabled' : ''}>↓</button>
+          <button class="icon-button" data-action="move-treino" data-index="${index}" data-value="up" aria-label="Subir ${escapeHtml(workoutName(id))}"${index === 0 ? ' disabled' : ''}>↑</button>
+          <button class="icon-button" data-action="move-treino" data-index="${index}" data-value="down" aria-label="Descer ${escapeHtml(workoutName(id))}"${index === ficha.treinos.length - 1 ? ' disabled' : ''}>↓</button>
         </div>
       </div>`;
   });
@@ -82,7 +86,7 @@ export function renderFichaEdit() {
   html += `
     <button class="btn-full" data-action="add-treino" data-value="${escapeHtml(ficha.id)}">Adicionar treino</button>
     <div class="spacer-small"></div>
-    <button class="btn-full${confirming ? ' primary' : ''}" style="--accent: var(--color-B)" data-action="delete-ficha">${confirming ? 'Confirmar: remover esta ficha' : 'Remover ficha'}</button>
+    <button class="btn-full" data-action="delete-ficha">Remover ficha</button>
     <small>Os treinos não são apagados: ficam em "Sem ficha".</small>`;
   return html;
 }

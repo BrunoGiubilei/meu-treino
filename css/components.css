@@ -1,0 +1,788 @@
+/* =========================================================
+   Meu Treino — componentes Material Design 3
+   Substitui o antigo style.css. Carregado depois de theme.css e shell.css.
+
+   Seções:
+     1. Base e utilitários
+     2. Botões (preenchido, tonal, contornado, texto, ícone)
+     3. Cartões, seções recolhíveis e listas
+     4. Campos de texto (contornados)
+     5. Controle "− valor +"
+     6. Etiquetas, chips e avisos
+     7. Diálogos e folhas
+     8. Snackbar
+     9. Peças do treino (sugestão, alternativas, passo da carga, descanso)
+    10. Seletores (cor do treino, ficha)
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. Base e utilitários
+   --------------------------------------------------------- */
+html,
+body {
+  margin: 0;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-type-body-large);
+}
+
+h1, h2, h3 {
+  font-family: var(--md-font);
+  font-weight: 500;
+  margin: 22px 0 8px;
+}
+
+h1 { font: var(--md-type-headline-medium); margin-top: 4px; }
+h2 { font: var(--md-type-title-large); }
+h3 { font: var(--md-type-title-medium); }
+
+small, .muted {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-type-body-medium);
+}
+
+p { line-height: 1.5; }
+
+/* o conteúdo respira nas laterais e termina antes da barra de navegação */
+#app {
+  box-sizing: border-box;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px 120px;
+}
+
+/* no desktop largo, as telas com painel (histórico) ganham mais espaço */
+@media (min-width: 1200px) {
+  #app { max-width: 960px; }
+}
+
+.spacer { height: 16px; }
+.spacer-small { height: 8px; }
+
+/* .card é o padrão para agrupar conteúdo; a cor do treino entra pela borda esquerda */
+.workout-A { --accent: var(--md-custom-A); --on-accent: var(--md-custom-on-A); --accent-container: var(--md-custom-A-container); --on-accent-container: var(--md-custom-on-A-container); }
+.workout-B { --accent: var(--md-custom-B); --on-accent: var(--md-custom-on-B); --accent-container: var(--md-custom-B-container); --on-accent-container: var(--md-custom-on-B-container); }
+.workout-C { --accent: var(--md-custom-C); --on-accent: var(--md-custom-on-C); --accent-container: var(--md-custom-C-container); --on-accent-container: var(--md-custom-on-C-container); }
+.workout-D { --accent: var(--md-custom-D); --on-accent: var(--md-custom-on-D); --accent-container: var(--md-custom-D-container); --on-accent-container: var(--md-custom-on-D-container); }
+.workout-E { --accent: var(--md-custom-E); --on-accent: var(--md-custom-on-E); --accent-container: var(--md-custom-E-container); --on-accent-container: var(--md-custom-on-E-container); }
+.workout-F { --accent: var(--md-custom-F); --on-accent: var(--md-custom-on-F); --accent-container: var(--md-custom-F-container); --on-accent-container: var(--md-custom-on-F-container); }
+
+
+/* ---------------------------------------------------------
+   2. Botões
+   --------------------------------------------------------- */
+
+/* padrão: botão contornado (outlined) */
+button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 24px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-shape-full);
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  font: var(--md-type-label-large);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--md-motion-short) var(--md-motion-easing);
+}
+
+/* camada de estado do M3: escurece/clareia ao passar o mouse, focar ou tocar */
+button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-motion-short) var(--md-motion-easing);
+}
+button:hover::before { opacity: var(--md-state-hover); }
+button:focus-visible::before { opacity: var(--md-state-focus); }
+button:active::before { opacity: var(--md-state-pressed); }
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* botão preenchido */
+button.primary,
+button.filled {
+  border-color: transparent;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+/* botão tonal */
+button.tonal {
+  border-color: transparent;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* botão de texto */
+button.text {
+  border-color: transparent;
+  padding: 0 12px;
+}
+
+/* botão de perigo (remover/apagar) */
+button.danger {
+  border-color: transparent;
+  background: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+}
+
+/* botão só de ícone: redondo e compacto */
+button.icon-button {
+  flex: 0 0 40px;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: transparent;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.btn-full { width: 100%; margin-bottom: 8px; }
+
+/* o botão principal de concluir treino merece mais altura */
+.btn-finish { min-height: 56px; font: var(--md-type-title-medium); }
+
+/* botão que acompanha um título (ex.: "Editar") */
+.row .btn-side { flex: 0 0 auto; }
+
+/* alinha um botão com campos que têm rótulo acima */
+.btn-align-label { margin-top: 22px; }
+
+/* alvo de toque do link de navegação */
+.nav-item { -webkit-tap-highlight-color: transparent; }
+
+
+/* ---------------------------------------------------------
+   3. Cartões, seções recolhíveis e listas
+   --------------------------------------------------------- */
+.card {
+  box-sizing: border-box;
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-left: 4px solid var(--accent, var(--md-sys-color-outline-variant));
+  border-radius: var(--md-shape-md);
+  padding: 12px 16px;
+  margin: 0 0 12px;
+}
+
+.exercise-name {
+  font: var(--md-type-title-medium);
+}
+
+/* linha horizontal: os filhos dividem o espaço */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.row > * { flex: 1; min-width: 0; }
+.row > button { flex: 0 0 auto; }
+.row-flush { margin-top: 0; }
+
+/* cabeçalho de telas internas (voltar + título) */
+.header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0 12px;
+}
+.header > div { flex: 1; min-width: 0; }
+.header h1 { margin: 0; font: var(--md-type-headline-small); }
+.header button { flex: 0 0 auto; }
+
+/* seção recolhível: cabeçalho de lista + conteúdo */
+.section { margin-top: 8px; }
+
+.section-toggle {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 8px;
+  border-color: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-type-title-small);
+}
+
+.section-toggle .section-chevron {
+  transition: transform var(--md-motion-short) var(--md-motion-easing);
+}
+
+.section-body {
+  padding: 4px 0 2px;
+}
+
+.section-ficha > .section-toggle {
+  min-height: 56px;
+  font: var(--md-type-title-large);
+  color: var(--md-sys-color-on-surface);
+}
+
+.section-ficha > .section-body { padding: 8px 0 2px; }
+
+/* menu de opções que abre embaixo de um cartão (⋯) */
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.menu button {
+  justify-content: flex-start;
+  border-color: transparent;
+  padding: 0 16px;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* lista simples de itens (histórico, treinos de uma ficha) */
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.list-item:last-child { border-bottom: 0; }
+.list-item-main { flex: 1; min-width: 0; }
+.list-item-main b { font: var(--md-type-title-small); }
+.list-item-main small { display: block; }
+
+/* resumo do histórico dentro de um cartão recolhível */
+details.card > summary {
+  cursor: pointer;
+  font: var(--md-type-title-small);
+  list-style: none;
+}
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after { content: "▾"; float: right; color: var(--muted); }
+details.card[open] > summary::after { content: "▴"; }
+
+
+/* ---------------------------------------------------------
+   4. Campos de texto contornados (M3 outlined field)
+   Uso:
+     <label class="field">
+       <input placeholder=" ">
+       <span>Rótulo</span>
+     </label>
+   O placeholder=" " é o que permite o rótulo flutuar só com CSS.
+   --------------------------------------------------------- */
+.field {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  margin: 8px 0;
+}
+
+.field > input,
+.field > textarea,
+.field > select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 20px 16px 8px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-shape-xs);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-type-body-large);
+}
+
+.field > textarea {
+  min-height: 96px;
+  padding-top: 24px;
+  resize: vertical;
+  font: var(--md-type-body-medium);
+  line-height: 1.5;
+}
+
+.field > label,
+.field > span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-type-body-large);
+  pointer-events: none;
+  transition: top var(--md-motion-short) var(--md-motion-easing), font var(--md-motion-short) var(--md-motion-easing);
+}
+
+/* área de texto: o rótulo fica sempre no alto, como no campo M3 de várias linhas */
+.field > textarea + label,
+.field > textarea + span {
+  top: 0;
+  transform: translateY(-50%);
+  font: var(--md-type-label-medium);
+}
+
+.field:focus-within > label,
+.field:focus-within > span,
+.field > input:not(:placeholder-shown) + label,
+.field > input:not(:placeholder-shown) + span,
+.field > select + label,
+.field > select + span {
+  top: 0;
+  font: var(--md-type-label-medium);
+  color: var(--md-sys-color-primary);
+}
+
+.field > input:focus,
+.field > textarea:focus,
+.field > select:focus {
+  border: 2px solid var(--md-sys-color-primary);
+  padding: 19px 15px 7px;
+}
+.field > textarea:focus { padding: 19px 15px 7px; }
+
+.field > select {
+  appearance: none;
+  padding-right: 40px;
+}
+
+.field::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-top-color: var(--md-sys-color-on-surface-variant);
+  pointer-events: none;
+}
+.field.no-arrow::after { display: none; }
+
+/* campo solto (fora do .field) continua utilizável */
+input,
+textarea,
+select {
+  font: inherit;
+}
+input:not(.field > input),
+select:not(.field > select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-shape-xs);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+}
+
+textarea:not(.field > textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 110px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-shape-xs);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: 13px/1.3 ui-monospace, monospace;
+}
+
+/* rótulo antigo (fora do .field): continua legível */
+label {
+  display: block;
+  flex: 1;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-type-body-medium);
+}
+
+
+/* ---------------------------------------------------------
+   5. Controle "− valor +"
+   --------------------------------------------------------- */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.stepper > span {
+  flex: 1;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-type-body-medium);
+}
+
+.stepper button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font: 500 20px/1 var(--md-font);
+}
+
+.stepper b {
+  min-width: 72px;
+  text-align: center;
+  font: var(--md-type-title-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ---------------------------------------------------------
+   6. Etiquetas, chips e avisos
+   --------------------------------------------------------- */
+.tag {
+  font: var(--md-type-label-medium);
+  background: var(--accent, var(--md-sys-color-secondary-container));
+  color: var(--on-accent, var(--md-sys-color-on-secondary-container));
+  border-radius: var(--md-shape-sm);
+  padding: 1px 8px;
+  vertical-align: middle;
+}
+
+.chip-inuse {
+  padding: 4px 12px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font: var(--md-type-label-medium);
+}
+
+.top-reached {
+  color: var(--md-custom-ok);
+  font: var(--md-type-label-large);
+}
+
+/* exercício pulado: nome riscado */
+.skipped .exercise-name {
+  text-decoration: line-through;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+
+/* ---------------------------------------------------------
+   7. Diálogos e folhas (<dialog id="overlay">)
+   (a casca do dialog está em shell.css; aqui ficam as ações e o conteúdo)
+   --------------------------------------------------------- */
+.overlay h2 {
+  margin: 0 0 12px;
+  font: var(--md-type-headline-small);
+}
+
+.overlay .dialog-body {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-type-body-medium);
+}
+
+.overlay-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.overlay-actions button {
+  padding: 0 12px;
+  border-color: transparent;
+}
+
+.overlay .danger {
+  background: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+  border-color: transparent;
+}
+
+.sheet-body p { margin: 0 0 8px; line-height: 1.5; }
+
+.sheet-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.sheet-option > div { flex: 1; }
+
+
+/* ---------------------------------------------------------
+   8. Snackbar (aviso rápido com ação opcional)
+   --------------------------------------------------------- */
+#toast {
+  position: fixed;
+  z-index: 40;
+  top: auto;
+  left: 50%;
+  bottom: calc(var(--navbar-h) + 16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 300px;
+  max-width: min(560px, 92vw);
+  padding: 12px 16px;
+  border-radius: var(--md-shape-xs);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font: var(--md-type-body-medium);
+  box-shadow: var(--md-elev-3);
+}
+
+#toast .toast-message { flex: 1; }
+
+#toast button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-inverse-primary);
+  font: var(--md-type-label-large);
+}
+
+/* com o menu lateral (tablet/desktop), o aviso centraliza na área de conteúdo */
+@media (min-width: 600px) {
+  #toast { bottom: 24px; left: calc(50% + var(--nav-w) / 2); }
+}
+
+
+/* ---------------------------------------------------------
+   9. Peças do treino
+   --------------------------------------------------------- */
+.info-box {
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-shape-sm);
+  padding: 10px 12px;
+  margin-top: 8px;
+  font: var(--md-type-body-medium);
+}
+
+.suggestion {
+  background: var(--md-custom-ok-container, var(--md-sys-color-surface-container-high));
+  color: var(--md-custom-on-ok-container, var(--md-sys-color-on-surface));
+  border-radius: var(--md-shape-sm);
+  padding: 8px 12px;
+  margin-top: 8px;
+  font: var(--md-type-body-medium);
+}
+
+.suggestion button {
+  min-height: 32px;
+  margin-left: 6px;
+  border-color: transparent;
+  color: inherit;
+  font: var(--md-type-label-medium);
+}
+
+/* lista para trocar de exercício */
+.picker { margin-top: 4px; }
+
+.picker button {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.picker .selected {
+  border-color: var(--accent, var(--md-sys-color-primary));
+  background: var(--accent-container, var(--md-sys-color-secondary-container));
+  color: var(--on-accent-container, var(--md-sys-color-on-secondary-container));
+}
+
+/* campo de carga do treino */
+.kg-input {
+  width: 88px;
+  min-height: 48px;
+  padding: 0 8px;
+  text-align: center;
+  font: var(--md-type-title-large);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--md-shape-xs);
+}
+
+/* passo dos botões +/− de carga */
+.load-step {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.load-step small { flex: 1 1 100%; }
+.load-step button { flex: 1; min-width: 56px; padding: 0 12px; }
+.load-step .selected,
+.segmented-button.selected {
+  border-color: transparent;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* barra de descanso */
+#rest-bar {
+  position: fixed;
+  left: var(--nav-w, 0);
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--md-sys-color-surface-container);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+#rest-bar[hidden] { display: none; }
+#rest-bar button { flex: 1; min-width: 0; padding: 0 4px; }
+#rest-bar button[data-action="stop-timer"] { flex: 0 0 44px; padding: 0; }
+#rest-timer {
+  flex: 1.3;
+  text-align: center;
+  font: 500 22px/28px var(--md-font);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ---------------------------------------------------------
+   10. Histórico: lista densa e painel (desktop)
+   --------------------------------------------------------- */
+.history-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 8px;
+}
+
+.history-list-head h2 { margin: 0; }
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  margin: 0 0 2px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--md-shape-sm);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.history-row-date {
+  flex: 0 0 96px;
+  font: var(--md-type-label-medium);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.history-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.history-row-main b {
+  font: var(--md-type-title-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-row-chevron { color: var(--md-sys-color-on-surface-variant); }
+
+.history-row.selected {
+  background: var(--md-sys-color-secondary-container);
+}
+.history-row.selected .history-row-main b,
+.history-row.selected .history-row-date,
+.history-row.selected .history-row-chevron {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.history-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.history-detail-head h2 { margin: 0; }
+
+.history-empty { padding: 24px 8px; }
+
+/* celular: lista e detalhe se alternam */
+@media (max-width: 839.98px) {
+  .history-layout.has-selection .history-list { display: none; }
+  .history-layout:not(.has-selection) .history-detail { display: none; }
+}
+
+/* desktop: lista à esquerda, painel fixo à direita */
+@media (min-width: 840px) {
+  .history-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .history-detail {
+    position: sticky;
+    top: calc(var(--appbar-h) + 16px + env(safe-area-inset-top, 0px));
+    max-height: calc(100vh - var(--appbar-h) - 32px);
+    overflow: auto;
+  }
+  .history-detail-head .icon-button { display: none; }
+}
+
+
+/* ---------------------------------------------------------
+   11. Seletores
+   --------------------------------------------------------- */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.swatch {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background: var(--accent);
+}
+.swatch::before { border-radius: 50%; }
+.swatch.selected { border-color: var(--md-sys-color-on-surface); }

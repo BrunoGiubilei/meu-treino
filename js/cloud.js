@@ -97,12 +97,13 @@ export function updateSyncLabel() {
   if (label) label.textContent = syncLabel();
 }
 
-/** Troca o status. Redesenha a tela só quando o cartão de conflito aparece ou some. */
+/** Troca o status. Redesenha a tela quando o cartão de conflito aparece/some ou quando o token é recusado. */
 export function setSyncStatus(next) {
   const conflictChanged = (next === 'conflict') !== (cloud.status === 'conflict');
-  if (next === 'auth' && cloud.status !== 'auth') showToast('A nuvem recusou o token');
+  const authChanged = (next === 'auth') !== (cloud.status === 'auth');
+  if (next === 'auth' && authChanged) showToast('A nuvem recusou o token');
   cloud.status = next;
-  if (conflictChanged && (ui.currentView === 'home' || ui.currentView === 'cloud')) renderScreen();
+  if ((conflictChanged || authChanged) && (ui.currentView === 'home' || ui.currentView === 'cloud')) renderScreen();
   else updateSyncLabel();
 }
 

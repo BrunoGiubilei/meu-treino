@@ -14,17 +14,19 @@
    O app lê a linha "const APP_VERSION = '...'" deste arquivo — não mude o nome
    da constante nem o formato da linha, senão a versão deixa de aparecer.
    ========================================================= */
-const APP_VERSION = '0.13.0';
+const APP_VERSION = '1.0.0';
 const CACHE_NAME = 'treino-v' + APP_VERSION;
 
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
   './css/theme.css',
   './css/shell.css',
+  './css/components.css',
   './manifest.json',
   './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
   './sw.js',
   './fonts/roboto-latin-400-normal.woff2',
   './fonts/roboto-latin-500-normal.woff2',

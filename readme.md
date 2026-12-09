@@ -46,11 +46,9 @@ Princípios de projeto:
 | Histórico | Consulta, correção e exclusão de treinos antigos | Concluída |
 | Fase 1 | Edição completa de exercícios (execução, dica, alternativas, medida) | Concluída |
 | Fase 2 | Fichas, treinos dinâmicos (criar, renomear, colorir, mover, reordenar, remover), migração automática | Concluída, publicada |
-| Fase 3a | Modularização do `app.js` em módulos ES; tema Material Design 3; navegação responsiva; rotas por hash | Concluída e validada |
-| Fase 3b | Tela inicial e treino em andamento no novo design | Implementada; validação em navegador real pendente |
-| Fase 3c a 3e | Editores, histórico/configurações, refino desktop | Planejada |
+| Fase 3 | Interface Material Design 3 completa: modularização, casca responsiva, rotas, home, treino, editores, histórico, páginas e refino desktop | Concluída (validada no navegador) |
 
-A Fase 3 altera apenas a interface. Modelo de dados, API e regras de sincronização permanecem inalterados.
+A Fase 3 alterou apenas a interface. Modelo de dados, API e regras de sincronização permaneceram inalterados.
 
 ## 3. Funcionalidades
 
@@ -86,7 +84,9 @@ A Fase 3 altera apenas a interface. Modelo de dados, API e regras de sincroniza�
 ### Interface
 
 - Tema claro, escuro e automático, definido por aparelho e fora do backup e da nuvem.
-- Layout responsivo: barra de navegação inferior no celular, navigation rail no tablet e menu lateral permanente no desktop.
+- Layout responsivo: barra de navegação inferior no celular, navigation rail no tablet e menu lateral permanente no desktop; histórico em lista e painel lado a lado no desktop.
+- Atalhos de teclado 1–5 para trocar de tela no desktop.
+- Confirmações em diálogo e aviso rápido com "Desfazer" nas remoções.
 - Roboto e ícones SVG hospedados localmente, sem dependência de CDN.
 
 ## 4. Arquitetura
@@ -187,32 +187,40 @@ Tabela `app_state`: `id INTEGER PRIMARY KEY`, `state_json TEXT NOT NULL`, `updat
 
 ## 8. Estrutura do repositório
 
-Estrutura-alvo após a Fase 3 (a modularização está na branch `fase3` até o merge na `main`):
+Estrutura atual:
 
 ```text
 meu-treino/
 ├── index.html
-├── manifest.json
-├── sw.js                    # service worker; CACHE_NAME versionado
+├── manifest.json            # nome, escopo, ícones 192/512/maskable
+├── sw.js                    # service worker; APP_VERSION/CACHE_NAME versionados
 ├── icon-192.png
+├── icon-512.png
+├── icon-maskable-512.png
 ├── css/
 │   ├── theme.css            # tokens M3 (gerado por tools/gerar.mjs)
-│   ├── shell.css            # casca: barra, rail, drawer
-│   ├── components.css       # componentes
-│   └── style.css            # estilos legados (em remoção)
+│   ├── shell.css            # casca: barra, rail, drawer, folhas
+│   └── components.css       # componentes M3 (botões, campos, cartões, histórico...)
 ├── fonts/                   # Roboto local
-├── js/                      # módulos ES (17 módulos na etapa 3a)
+├── js/                      # módulos ES, sem build
+│   ├── main.js              # ponto de entrada
 │   ├── router.js            # rotas por hash
-│   ├── shell.js             # navegação responsiva
+│   ├── shell.js             # navegação responsiva e atalhos 1–5
+│   ├── state.js             # estado salvo e localStorage
+│   ├── cloud.js             # sincronização
+│   ├── rest.js              # cronômetro de descanso
+│   ├── actions.js           # ações dos botões
+│   ├── events.js            # ouvintes de clique e de campos
 │   ├── theme.js             # tema claro/escuro/automático
 │   ├── icons.js             # ícones SVG (gerado)
 │   ├── elapsed.js           # tempo decorrido do treino
-│   └── views/               # telas (home, workout, overlays, pages, ...)
+│   └── views/               # telas (home, workout, overlays, pages, edit, treino, history, components, render)
 ├── tools/
 │   └── gerar.mjs            # gera tema e ícones
 └── api/
-    ├── wrangler.toml
+    ├── wrangler.jsonc
     ├── src/index.js         # Worker
+    ├── test/                # testes do Worker (vitest)
     └── migrations/
         ├── 0001_create_app_state.sql
         └── 0002_add_rev.sql
@@ -238,7 +246,7 @@ Para testar o app em um aparelho real, é necessário servi-lo por HTTPS ou por 
 
 ## 10. Publicação
 
-**Front-end.** Fluxo: branch de trabalho, commit, pull request e merge na `main`. O GitHub Pages publica somente após o merge. A cada publicação, incremente `CACHE_NAME` em `sw.js`.
+**Front-end.** Fluxo: branch de trabalho, commit, pull request e merge na `main`. O GitHub Pages publica somente após o merge. A cada publicação, incremente `APP_VERSION` em `sw.js` (o cache é `treino-v` + versão).
 
 **Worker e banco** (executar em `api/`):
 
@@ -259,9 +267,10 @@ Para trocar o token: `npx wrangler secret put API_TOKEN` com um novo valor e rec
 O service worker usa a estratégia cache primeiro, rede como alternativa.
 
 - Todo arquivo usado pela interface (CSS, JS, fontes, ícones) deve constar em `ASSETS`.
-- Qualquer alteração em um arquivo de `ASSETS` exige incrementar `CACHE_NAME` (formato `treino-vN`); sem isso, os aparelhos continuam com a versão antiga.
+- Qualquer alteração em um arquivo de `ASSETS` exige incrementar `APP_VERSION` em `sw.js` (o cache é `treino-v` + versão); sem isso, os aparelhos continuam com a versão antiga.
 - A versão vigente do cache é exibida no aplicativo, em Aparência.
-- O aplicativo não recarrega sozinho ao detectar versão nova; a atualização vale na abertura seguinte.
+- Quando uma versão nova assume, aparece o aviso "Nova versão instalada" com o botão **Atualizar**, que recarrega o app na hora. Na primeira instalação não há aviso.
+- O `manifest.json` declara nome, idioma, escopo, cores e os ícones 192, 512 e um maskable (adaptável à máscara do Android).
 
 ## 12. Segurança
 
@@ -275,16 +284,16 @@ O service worker usa a estratégia cache primeiro, rede como alternativa.
 
 ## 13. Roadmap
 
-### Fase 3 (interface Material Design 3)
+### Fase 3 (interface Material Design 3) — concluída
 
 | Etapa | Escopo | Situação |
 |---|---|---|
 | 3a | Modularização, tema M3, tipografia e ícones locais, casca responsiva, rotas, tema | Concluída |
-| 3b | Home com resumo semanal e fichas em abas; treino em andamento com cabeçalho fixo, cartões densos, folha de informações em abas, diálogo de confirmação | Implementada; falta validar em navegador real (três larguras), em celular e passar o checklist de regressão |
-| 3c | Editores: lista de exercícios, configuração de treino e edição de ficha, com campos outlined, botão segmentado (repetições/segundos), seletor de cor, diálogos e side sheets; confirmações de dois toques viram diálogos; snackbar com "Desfazer" | Planejada |
-| 3d | Histórico denso (lista e painel no desktop); páginas Nuvem, Backup e Aparência; confirmações de sincronização e exclusão em diálogo; remoção do CSS legado | Planejada |
-| 3e | Refino desktop (lista–detalhe, atalhos de teclado), acessibilidade, desempenho, revisão do `manifest.json`, eliminação de títulos duplicados | Planejada |
-| Final | Atualização do guia de uso e execução completa do checklist de regressão | Planejada |
+| 3b | Home com resumo semanal e fichas em abas; treino em andamento com cabeçalho fixo, cartões densos, folha de informações em abas, diálogo de confirmação | Concluída |
+| 3c | Editores com campos outlined, botão segmentado (repetições/segundos), seletor de cor, diálogos e folhas; confirmações em diálogo; snackbar com "Desfazer" | Concluída |
+| 3d | Histórico denso (lista e painel no desktop); páginas Nuvem, Backup e Aparência; confirmações de sincronização e exclusão em diálogo; remoção do CSS legado | Concluída |
+| 3e | Refino desktop (lista–detalhe, atalhos 1–5), acessibilidade (Lighthouse 100), desempenho, revisão do `manifest.json`, títulos sem duplicação | Concluída |
+| Final | Guia atualizado e checklist de regressão executado no navegador | Concluída |
 
 ### Backlog
 
@@ -292,7 +301,6 @@ O service worker usa a estratégia cache primeiro, rede como alternativa.
 - Preservar a última carga ao renomear um exercício.
 - Edição de data, duração e esteira de treinos antigos.
 - Gráficos de progresso por exercício.
-- Aviso de nova versão quando o service worker for atualizado.
 - Política de segurança de conteúdo (CSP) e integração contínua (GitHub Actions).
 - Importação e exportação de backup como arquivo.
 - Proteção adicional do Worker com Cloudflare Access (exigiria servir app e API na mesma origem).
@@ -306,7 +314,7 @@ Cada etapa da Fase 3 deve preservar: meta semanal e status da nuvem · fichas e 
 - Sincronização do estado inteiro, sem mescla: se dois aparelhos mudarem sem sincronizar entre si, o usuário escolhe um lado completo.
 - `last` é indexado pelo nome do exercício; renomear um exercício faz o app esquecer a última carga dele.
 - Aparelhos com versão anterior à Fase 2 ignoram `treinos` e `fichas` e podem recriar A, B e C; mantenha todos os aparelhos atualizados.
-- Interface renderizada por strings HTML com redesenho integral a cada ação, o que exige cuidado com foco, rolagem e estado de componentes. A Fase 3 trata esse ponto de forma incremental.
+- Interface renderizada por strings HTML com redesenho integral a cada ação. O foco do teclado é devolvido ao mesmo controle depois do redesenho, mas componentes com estado interno (rolagem, seleção de texto) ainda pedem cuidado.
 - Sem CSP e sem integração contínua; publicação e testes são manuais.
 
 ## 15. Licença

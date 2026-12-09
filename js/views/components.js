@@ -9,9 +9,9 @@ export function renderStepper(label, exerciseId, field, valueText) {
   return `
     <div class="stepper">
       <span>${label}</span>
-      <button data-action="decrease" data-id="${exerciseId}" data-field="${field}" aria-label="Diminuir">−</button>
+      <button data-action="decrease" data-id="${exerciseId}" data-field="${field}" aria-label="Diminuir ${label}">−</button>
       <b>${valueText}</b>
-      <button data-action="increase" data-id="${exerciseId}" data-field="${field}" aria-label="Aumentar">+</button>
+      <button data-action="increase" data-id="${exerciseId}" data-field="${field}" aria-label="Aumentar ${label}">+</button>
     </div>`;
 }
 

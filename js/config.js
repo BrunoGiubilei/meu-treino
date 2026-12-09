@@ -4,7 +4,7 @@
 
 export const STORAGE_KEY = 'treino_v1';
 export const LEGACY_IDS = ['A', 'B', 'C'];    // treinos originais (usados para converter dados antigos)
-export const COLOR_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];   // cores disponíveis para os treinos (ver style.css)
+export const COLOR_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];   // cores disponíveis para os treinos (ver css/components.css)
 export const WEEKLY_GOAL = 3;            // meta de treinos por semana
 export const MAX_HISTORY = 200;          // quantos treinos ficam guardados
 export const HISTORY_SHOWN = 12;         // quantos aparecem na tela inicial
@@ -15,6 +15,7 @@ export const LOAD_STEP_KEY = 'treino_passo_kg';   // passo escolhido (fica só n
 export const HOLD_STEP_SECONDS = 5;      // passo do tempo em exercícios como a prancha
 export const DEFAULT_REPS_LOW = 8;       // usado se a faixa de repetições não puder ser lida
 export const TOAST_DURATION_MS = 2800;
+export const TOAST_ACTION_DURATION_MS = 6000;   // aviso com botão (ex.: "Desfazer") fica mais tempo
 
 // Nuvem (Cloudflare Worker). Troque pelo endereço do seu Worker, sem "/" no final.
 export const API_URL = 'https://api.bruno-treino.workers.dev';

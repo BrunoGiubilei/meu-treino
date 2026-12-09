@@ -2,93 +2,13 @@
    Meu Treino — Tela inicial.
    ========================================================= */
 
-import { cloud, describeState, getToken, syncLabel } from '../cloud.js';
+import { cloud, syncLabel } from '../cloud.js';
 import { HISTORY_SHOWN, WEEKLY_GOAL } from '../config.js';
-import { countWorkoutsThisWeek, escapeHtml, historyColorKey, historyName, isPanelOpen, nextWorkoutIn, unassignedWorkouts, workoutColorKey, workoutName } from '../helpers.js';
+import { countWorkoutsThisWeek, escapeHtml, isPanelOpen, nextWorkoutIn, unassignedWorkouts, workoutColorKey, workoutName } from '../helpers.js';
 import { state } from '../state.js';
-import { ui } from '../ui.js';
-import { formatHistoryLines, renderSection } from './components.js';
-
-export function renderHistoryItem(workout) {
-  const date = new Date(workout.d).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
-
-  const lines = formatHistoryLines(workout);
-
-  let cardio = '';
-  if (workout.cm) {
-    const speed = workout.ck ? ` a ${escapeHtml(workout.ck)} km/h` : '';
-    cardio = `<br>Esteira: ${escapeHtml(workout.cm)} min${speed}`;
-  }
-
-  return `
-    <details class="card workout-${historyColorKey(workout)}">
-      <summary><b>${escapeHtml(historyName(workout))}</b> em ${date}, ${workout.m} min</summary>
-      <small>${lines}${cardio}</small>
-    </details>`;
-}
-
-export function renderBackupPanel() {
-  return `
-    <div class="card">
-      <small>Os dados ficam só neste navegador. Gere o backup, copie o texto e guarde numa nota ou mensagem para você mesmo.</small>
-      <div class="row">
-        <button data-action="export-backup">Gerar backup</button>
-        <button data-action="copy-backup">Copiar</button>
-      </div>
-      <textarea id="backup-output" readonly>${escapeHtml(ui.backupText)}</textarea>
-      <div class="spacer-small"></div>
-      <small>Para restaurar, cole o texto aqui:</small>
-      <textarea id="backup-input"></textarea>
-      <div class="row">
-        <button class="primary" data-action="import-backup">Restaurar backup</button>
-      </div>
-    </div>`;
-}
-
-/** Painel para conectar (token) e sincronizar manualmente. */
-export function renderSyncPanel() {
-  const connected = getToken() && cloud.status !== 'auth';
-  const controls = connected
-    ? `<div class="row">
-         <button data-action="sync-now">Sincronizar agora</button>
-         <button data-action="sync-disconnect">Desconectar</button>
-       </div>`
-    : `<input type="password" id="sync-token" placeholder="Cole o token aqui" autocomplete="off">
-       <div class="row">
-         <button class="primary" data-action="sync-connect">Conectar</button>
-       </div>`;
-  return `
-    <div class="card">
-      <small>Guarda uma cópia dos dados na nuvem para usar em mais de um aparelho. O token fica só neste aparelho e não entra no backup.</small>
-      <div class="spacer-small"></div>
-      ${controls}
-    </div>`;
-}
-
-/** Cartão mostrado quando este aparelho e a nuvem têm dados diferentes. */
-export function renderSyncConflict() {
-  const remote = cloud.conflict.remote;
-  const title = remote ? 'Dados diferentes na nuvem' : 'A nuvem ainda está vazia';
-  const useRemoteLabel = ui.confirmingSync === 'remote'
-    ? 'Confirmar: trocar os dados deste aparelho'
-    : 'Usar os dados da nuvem';
-  const keepLocalLabel = !remote
-    ? 'Enviar os dados deste aparelho'
-    : ui.confirmingSync === 'local'
-      ? 'Confirmar: substituir a nuvem'
-      : 'Manter os deste aparelho';
-
-  return `
-    <div class="card">
-      <b>${title}</b>
-      <div><small>Este aparelho: ${describeState(state)}</small></div>
-      <div><small>Nuvem: ${remote ? describeState(remote.state) : 'vazia'}</small></div>
-      <div class="row">
-        ${remote ? `<button data-action="sync-use-remote">${useRemoteLabel}</button>` : ''}
-        <button class="primary" data-action="sync-keep-local">${keepLocalLabel}</button>
-      </div>
-    </div>`;
-}
+import { renderSection } from './components.js';
+import { historyRow } from './history.js';
+import { renderSyncConflict } from './pages.js';
 
 /** Uma ficha: menu com os cartões dos seus treinos e os botões de adicionar/editar. */
 export function renderFicha(ficha) {
@@ -178,7 +98,7 @@ export function renderHome() {
     html += '<small>Nenhum treino concluído ainda. Inicie o treino do dia.</small>';
   }
   state.hist.slice(0, HISTORY_SHOWN).forEach(workout => {
-    html += renderHistoryItem(workout);
+    html += historyRow(workout);
   });
   if (state.hist.length) {
     html += '<button class="btn-full" data-action="history">Ver e editar histórico</button>';

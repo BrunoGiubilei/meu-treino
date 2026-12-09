@@ -29,8 +29,37 @@ const RENDERERS = {
 
 let lastView = '';
 
+/* ---------- foco: o app redesenha a tela inteira a cada ação; devolve o foco ao mesmo controle ---------- */
+
+function focusDescriptor(element) {
+  if (!element || !element.dataset || !element.dataset.action) return null;
+  const data = element.dataset;
+  return {
+    action: data.action,
+    id: data.id || '',
+    index: data.index || '',
+    field: data.field || '',
+    value: data.value || '',
+  };
+}
+
+function restoreFocus(descriptor) {
+  if (!descriptor) return;
+  if ($('#overlay') && $('#overlay').open) return;   // o diálogo cuida do próprio foco
+  const parts = ['[data-action="' + descriptor.action + '"]'];
+  if (descriptor.id) parts.push('[data-id="' + descriptor.id + '"]');
+  if (descriptor.index) parts.push('[data-index="' + descriptor.index + '"]');
+  if (descriptor.field) parts.push('[data-field="' + descriptor.field + '"]');
+  if (descriptor.value) parts.push('[data-value="' + descriptor.value + '"]');
+  const target = document.querySelector(parts.join(''));
+  if (target && target.focus) target.focus({ preventScroll: true });
+}
+
 export function render() {
   const view = effectiveView();
+  const focus = focusDescriptor(document.activeElement);
+  const sameView = view === lastView;
+
   $('#app').innerHTML = RENDERERS[view]();
 
   // a barra de descanso só aparece durante o treino
@@ -39,10 +68,13 @@ export function render() {
   updateShell(view);
   showVersion();
   updateElapsed();
+
+  if (sameView) restoreFocus(focus);
+
   syncOverlay();
 
   // trocou de tela: volta ao topo
-  if (view !== lastView) {
+  if (!sameView) {
     lastView = view;
     try {
       window.scrollTo(0, 0);

@@ -15,10 +15,10 @@ export function renderEdit() {
 
   let html = `
     <div class="header">
-      <button data-action="home" aria-label="Início">←</button>
+      <button class="icon-button" data-action="home" aria-label="Voltar ao início">←</button>
       <div>
-        <h1>Editar ${escapeHtml(workoutName(id))}</h1>
-        <small>Toque em Editar para abrir um exercício</small>
+        <h1>${escapeHtml(workoutName(id))}</h1>
+        <small>Abra um exercício para editar os detalhes</small>
       </div>
     </div>`;
 
@@ -26,8 +26,14 @@ export function renderEdit() {
     html += renderExerciseEditor(exercise, index, letter);
   });
 
-  html += `<button class="primary btn-full" style="--accent: var(--color-${letter})" data-action="add-exercise">Adicionar exercício</button>`;
+  html += '<button class="primary btn-full" data-action="add-exercise">Adicionar exercício</button>';
   return html;
+}
+
+/** Botão do seletor "Repetições | Segundos". */
+function renderUnitOption(value, label, current, index) {
+  const selected = current === value;
+  return `<button class="segmented-button${selected ? ' selected' : ''}" data-action="set-unit" data-index="${index}" data-value="${value}" aria-pressed="${selected}">${label}</button>`;
 }
 
 /** Cartão de um exercício na edição: recolhido mostra o resumo; aberto mostra todos os campos. */
@@ -48,31 +54,34 @@ export function renderExerciseEditor(exercise, index, letter) {
 
   if (open) {
     html += `
-      <input data-field="n" data-index="${index}" value="${escapeHtml(exercise.n)}" aria-label="Nome">
+      <label class="field">
+        <input data-field="n" data-index="${index}" value="${escapeHtml(exercise.n)}" placeholder=" ">
+        <span>Nome</span>
+      </label>
       <div class="row">
-        <label>Séries<input type="number" inputmode="numeric" min="1" data-field="s" data-index="${index}" value="${exercise.s}"></label>
-        <label>Faixa (ex.: 8-12)<input data-field="r" data-index="${index}" value="${escapeHtml(exercise.r)}"></label>
-        <label>Medida
-          <select data-field="u" data-index="${index}">
-            <option value="rep"${exercise.u === 's' ? '' : ' selected'}>Repetições</option>
-            <option value="s"${exercise.u === 's' ? ' selected' : ''}>Segundos</option>
-          </select>
+        <label class="field">
+          <input type="number" inputmode="numeric" min="1" data-field="s" data-index="${index}" value="${exercise.s}" placeholder=" ">
+          <span>Séries</span>
         </label>
+        <label class="field">
+          <input data-field="r" data-index="${index}" value="${escapeHtml(exercise.r)}" placeholder=" ">
+          <span>Faixa (ex.: 8-12)</span>
+        </label>
+      </div>
+      <div class="segmented" role="group" aria-label="Medida">
+        ${renderUnitOption('rep', 'Repetições', exercise.u, index)}
+        ${renderUnitOption('s', 'Segundos', exercise.u, index)}
       </div>`;
 
     html += renderSection('ed-how:' + id, 'Como executar',
-      `<textarea class="field-text" data-field="d" data-index="${index}" placeholder="Passo a passo do movimento">${escapeHtml(exercise.d || '')}</textarea>`);
+      `<label class="field no-arrow"><textarea data-field="d" data-index="${index}" placeholder=" ">${escapeHtml(exercise.d || '')}</textarea><span>Passo a passo do movimento</span></label>`);
     html += renderSection('ed-tip:' + id, 'Dica',
-      `<textarea class="field-text" data-field="t" data-index="${index}" placeholder="Uma dica curta (opcional)">${escapeHtml(exercise.t || '')}</textarea>`);
+      `<label class="field no-arrow"><textarea data-field="t" data-index="${index}" placeholder=" ">${escapeHtml(exercise.t || '')}</textarea><span>Uma dica curta (opcional)</span></label>`);
     html += renderSection('ed-alts:' + id, `Alternativas (${exercise.a.length})`, renderAlternativesEditor(exercise, index));
 
-    const removeKey = ui.editingTreino + ':' + index;
-    const confirming = ui.confirmingRemove === removeKey;
     html += `
       <div class="spacer-small"></div>
-      <button class="btn-full${confirming ? ' primary' : ''}" style="--accent: var(--color-B)" data-action="remove-exercise" data-index="${index}">
-        ${confirming ? 'Confirmar: remover exercício' : 'Remover exercício'}
-      </button>`;
+      <button class="btn-full" data-action="remove-exercise" data-index="${index}">Remover exercício</button>`;
   }
 
   return html + '</div>';
@@ -83,11 +92,17 @@ export function renderAlternativesEditor(exercise, index) {
   exercise.a.forEach((alt, altIndex) => {
     html += `
       <div class="alt-editor">
-        <input data-field="an" data-index="${index}" data-alt="${altIndex}" value="${escapeHtml(alt.n)}" aria-label="Nome da alternativa" placeholder="Nome da alternativa">
-        <textarea class="field-text" data-field="ad" data-index="${index}" data-alt="${altIndex}" placeholder="Como executar a alternativa">${escapeHtml(alt.d || '')}</textarea>
-        <button data-action="remove-alt" data-index="${index}" data-value="${altIndex}">Remover alternativa</button>
+        <label class="field">
+          <input data-field="an" data-index="${index}" data-alt="${altIndex}" value="${escapeHtml(alt.n)}" placeholder=" ">
+          <span>Nome da alternativa</span>
+        </label>
+        <label class="field no-arrow">
+          <textarea data-field="ad" data-index="${index}" data-alt="${altIndex}" placeholder=" ">${escapeHtml(alt.d || '')}</textarea>
+          <span>Como executar a alternativa</span>
+        </label>
+        <button class="text" data-action="remove-alt" data-index="${index}" data-value="${altIndex}">Remover alternativa</button>
       </div>`;
   });
-  html += `<button class="btn-full" data-action="add-alt" data-index="${index}">Adicionar alternativa</button>`;
+  html += '<button class="btn-full" data-action="add-alt" data-index="' + index + '">Adicionar alternativa</button>';
   return html;
 }

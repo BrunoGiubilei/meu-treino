@@ -1,13 +1,15 @@
 /* =========================================================
    Meu Treino — Folhas e diálogos (um único <dialog id="overlay">).
 
-   - ui.sheet  -> folha de informações do exercício, com abas
-                  (celular: sobe de baixo; desktop: abre pela lateral)
-   - ui.dialog -> diálogo de confirmação (ex.: descartar treino)
+   - ui.sheet   -> folha de informações do exercício, com abas
+                   (celular: sobe de baixo; desktop: abre pela lateral)
+   - ui.confirm -> diálogo de confirmação genérico: remover, apagar, descartar,
+                   substituir dados da nuvem... A ação confirmada é um
+                   data-action comum, executado pelo tratador de cliques.
    render() chama syncOverlay() no fim para abrir, atualizar ou fechar.
    ========================================================= */
 
-import { $, displayName, escapeHtml, getEntry, workoutName } from '../helpers.js';
+import { $, displayName, escapeHtml, getEntry } from '../helpers.js';
 import { state } from '../state.js';
 import { ui } from '../ui.js';
 
@@ -61,27 +63,33 @@ function renderSheet(exercise) {
     <div class="sheet-body">${body}</div>`;
 }
 
-function renderDiscard() {
-  const name = state.cur ? workoutName(state.cur.w) : 'o treino';
+/** Atributos data-* com o que a ação confirmada precisa receber. */
+function payloadAttrs(payload) {
+  return Object.entries(payload || {})
+    .map(([key, value]) => ` data-${key}="${escapeHtml(value)}"`)
+    .join('');
+}
+
+function renderConfirm(confirm) {
   return `
-    <h2 id="overlay-title">Descartar treino?</h2>
-    <p>${escapeHtml(name)} em andamento será apagado e nada vai para o histórico.</p>
+    <h2 id="overlay-title">${escapeHtml(confirm.title)}</h2>
+    ${confirm.text ? `<p class="dialog-body">${escapeHtml(confirm.text)}</p>` : ''}
     <div class="overlay-actions">
       <button data-action="overlay-close">Cancelar</button>
-      <button class="danger" data-action="discard-confirm">Descartar</button>
+      <button class="${confirm.danger ? 'danger' : 'primary'}" data-action="confirm-ok"${payloadAttrs(confirm.payload)}>${escapeHtml(confirm.confirmLabel || 'Confirmar')}</button>
     </div>`;
 }
 
-/** Abre, atualiza ou fecha o <dialog> conforme ui.sheet e ui.dialog. */
+/** Abre, atualiza ou fecha o <dialog> conforme ui.sheet e ui.confirm. */
 export function syncOverlay() {
   const dialog = $('#overlay');
   if (!dialog) return;
 
   let kind = '';
   let html = '';
-  if (ui.dialog === 'discard' && state.cur) {
+  if (ui.confirm) {
     kind = 'confirm';
-    html = renderDiscard();
+    html = renderConfirm(ui.confirm);
   } else {
     const exercise = currentExercise();
     if (exercise) {
@@ -92,7 +100,7 @@ export function syncOverlay() {
 
   if (!kind) {
     ui.sheet = null;
-    ui.dialog = '';
+    ui.confirm = null;
     if (dialog.open) dialog.close();
     return;
   }
@@ -109,7 +117,7 @@ export function bindOverlay() {
   if (!dialog) return;
   dialog.addEventListener('close', () => {
     ui.sheet = null;
-    ui.dialog = '';
+    ui.confirm = null;
   });
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();

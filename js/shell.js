@@ -60,6 +60,22 @@ export function mountShell() {
 
   // "Pular para o conteúdo" não pode ser um link #: o # é usado pelas rotas
   $('#skip-link').addEventListener('click', () => $('#app').focus());
+  bindShortcuts();
+}
+
+/** Atalhos de teclado: 1–5 trocam de tela (menos enquanto se digita ou há diálogo aberto). */
+function bindShortcuts() {
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    const target = event.target;
+    if (target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const overlay = $('#overlay');
+    if (overlay && overlay.open) return;
+    const destination = DESTINATIONS[+event.key - 1];
+    if (!destination) return;
+    event.preventDefault();
+    if (location.hash !== destination.hash) location.hash = destination.hash;
+  });
 }
 
 /** Atualiza título, item ativo e o modo "treino em andamento" (esconde a barra de baixo). */
