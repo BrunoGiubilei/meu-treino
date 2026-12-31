@@ -1,0 +1,17 @@
+{
+  "name": "meu-treino-relogio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Companion de execucao de treino no relogio (Amazfit Bip 5 Unity / Zepp OS 3.0)",
+  "main": "app.js",
+  "scripts": {
+    "build": "zeus build -t \"Amazfit Bip 5 Unity\"",
+    "preview": "zeus preview -t \"Amazfit Bip 5 Unity\"",
+    "preview:local": "zeus preview --local -t \"Amazfit Bip 5 Unity\""
+  },
+  "author": "Bruno",
+  "license": "MIT",
+  "devDependencies": {
+    "@zeppos/device-types": "^3.0.0"
+  }
+}
