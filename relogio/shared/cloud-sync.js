@@ -8,6 +8,9 @@ import {
   normalizeSession,
 } from './model'
 
+// Timeout explicito aceito pelo fetch do Side Service (validado na 0.4.1).
+const FETCH_TIMEOUT_MS = 20000
+
 function parseBody(body) {
   if (typeof body !== 'string') return body || {}
   try {
@@ -35,6 +38,7 @@ async function requestJson(fetchImpl, apiUrl, token, method, path, payload) {
       Authorization: 'Bearer ' + token,
       Accept: 'application/json',
     },
+    timeout: FETCH_TIMEOUT_MS,
   }
   if (payload !== undefined) {
     options.headers['Content-Type'] = 'application/json'

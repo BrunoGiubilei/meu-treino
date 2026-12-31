@@ -5,8 +5,8 @@
     "appName": "Meu Treino",
     "appType": "app",
     "version": {
-      "code": 9,
-      "name": "0.4.0"
+      "code": 10,
+      "name": "0.4.1"
     },
     "icon": "icon.png",
     "vender": "bruno",
