@@ -4,9 +4,9 @@ App companion para o **Amazfit Bip 5 Unity** (Zepp OS 3.0, tela quadrada 320×38
 
 O relógio faz apenas **execução do treino e descanso**. A ficha e a última carga são somente leitura, vindas do PWA pela nuvem. O relógio envia apenas sessões concluídas e nunca recebe o token da API.
 
-## Estado atual (versão 0.4.2)
+## Estado atual (versão 0.4.3)
 
-A base técnica da **Entrega 1** (validada na `0.1.2`) continua disponível em **Diagnóstico**. A `0.2.0` adicionou o fluxo real do companion, a `0.2.1` corrigiu o envio do `GET_SNAPSHOT`/logs e a `0.2.2` adicionou a tela **Logs recentes**. A `0.3.0` reestruturou a interface para uso na academia, a `0.3.1` refinou o layout (margens seguras, casinha no menu) a `0.4.0` adicionou alertas em tela cheia para status/progresso/decisões e a ação **Finalizar** no menu do treino, a `0.4.1` adicionou timeout explícito de 20 s no `fetch` do Side Service e a `0.4.2` melhorou o registro dos erros de rede com o detalhe do erro (`name`, `code`, `message`) nos logs do Side Service. A `0.4.2` foi validada no Bip 5 Unity em instalação limpa.
+A base técnica da **Entrega 1** (validada na `0.1.2`) continua disponível em **Diagnóstico**. A `0.2.0` adicionou o fluxo real do companion, a `0.2.1` corrigiu o envio do `GET_SNAPSHOT`/logs e a `0.2.2` adicionou a tela **Logs recentes**. A `0.3.0` reestruturou a interface para uso na academia, a `0.3.1` refinou o layout (margens seguras, casinha no menu) a `0.4.0` adicionou alertas em tela cheia para status/progresso/decisões e a ação **Finalizar** no menu do treino, a `0.4.1` adicionou timeout explícito de 20 s no `fetch` do Side Service e a `0.4.2` melhorou o registro dos erros de rede com o detalhe do erro (`name`, `code`, `message`) nos logs do Side Service. A `0.4.2` foi validada no Bip 5 Unity em instalação limpa. A `0.4.3` atualiza o ícone do relógio para a nova arte circular (badge redondo com halter e check).
 
 - **Sincronizar**: o Side Service lê `GET /state` e devolve ao relógio um snapshot somente leitura; a mesma ação envia sessões pendentes. A ficha é editada somente no PWA; o relógio apenas consome o snapshot.
 - **Escolher treino**: lista os treinos das fichas em botões grandes (até 3 por página) e mostra quantos exercícios cada um tem.
