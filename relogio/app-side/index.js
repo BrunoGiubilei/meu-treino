@@ -112,6 +112,7 @@ function responseSummary(result) {
     'needToken',
     'network',
     'error',
+    'detail',
   ]
   const summary = {}
   keys.forEach((key) => {

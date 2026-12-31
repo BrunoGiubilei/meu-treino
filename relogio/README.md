@@ -4,9 +4,9 @@ App companion para o **Amazfit Bip 5 Unity** (Zepp OS 3.0, tela quadrada 320×38
 
 O relógio faz apenas **execução do treino e descanso**. A ficha e a última carga são somente leitura, vindas do PWA pela nuvem. O relógio envia apenas sessões concluídas e nunca recebe o token da API.
 
-## Estado atual (versão 0.4.1)
+## Estado atual (versão 0.4.2)
 
-A base técnica da **Entrega 1** (validada na `0.1.2`) continua disponível em **Diagnóstico**. A `0.2.0` adicionou o fluxo real do companion, a `0.2.1` corrigiu o envio do `GET_SNAPSHOT`/logs e a `0.2.2` adicionou a tela **Logs recentes**. A `0.3.0` reestruturou a interface para uso na academia, a `0.3.1` refinou o layout (margens seguras, casinha no menu) a `0.4.0` adicionou alertas em tela cheia para status/progresso/decisões e a ação **Finalizar** no menu do treino, e a `0.4.1` define timeout explícito de 20 s no `fetch` do Side Service para evitar aborto prematuro (~3 s) em algumas versões do app Zepp.
+A base técnica da **Entrega 1** (validada na `0.1.2`) continua disponível em **Diagnóstico**. A `0.2.0` adicionou o fluxo real do companion, a `0.2.1` corrigiu o envio do `GET_SNAPSHOT`/logs e a `0.2.2` adicionou a tela **Logs recentes**. A `0.3.0` reestruturou a interface para uso na academia, a `0.3.1` refinou o layout (margens seguras, casinha no menu) a `0.4.0` adicionou alertas em tela cheia para status/progresso/decisões e a ação **Finalizar** no menu do treino, a `0.4.1` adicionou timeout explícito de 20 s no `fetch` do Side Service (validada em instalação limpa no Bip 5 Unity) e a `0.4.2` melhorou o registro dos erros de rede com o detalhe do erro (`name`, `code`, `message`) nos logs do Side Service.
 
 - **Sincronizar**: o Side Service lê `GET /state` e devolve ao relógio um snapshot somente leitura; a mesma ação envia sessões pendentes. A ficha é editada somente no PWA; o relógio apenas consome o snapshot.
 - **Escolher treino**: lista os treinos das fichas em botões grandes (até 3 por página) e mostra quantos exercícios cada um tem.
@@ -185,7 +185,7 @@ Mostra nome do treino, exercícios incluídos/pulados, duração e quantidade de
 
 Acessível por **Mais → Diagnóstico**. Continua com **Vibrar**, **Timer 10s (tela apaga)**, **Storage (persistencia)**, **BLE / Side Service** e **Nuvem (Worker)**, além de **Logs recentes** (últimas linhas `[meu-treino]` da sessão atual) e **Voltar**.
 
-## Roteiro de validação gradual no relógio (0.4.1)
+## Roteiro de validação gradual no relógio (0.4.2)
 
 Testar um passo por vez, relatando o resultado antes de avançar:
 
@@ -216,7 +216,7 @@ Testar um passo por vez, relatando o resultado antes de avançar:
 - **Logs do companion não aparecem**: os logs do Device App (`[meu-treino][page]`), do app (`[meu-treino][app]`) e do Side Service (`[meu-treino][side]`) saem em uma linha única por `console.log`/`console.error`; a partir da `0.2.1`, falhas ao logar são ignoradas sem travar o app. No relógio, use **casinha → Diagnóstico → Logs recentes** para ver as últimas linhas da sessão; no app Zepp, os logs ficam na área de desenvolvedor do companion.
 - **Nuvem vazia (404) ao baixar ficha**: o Worker ainda não tem estado salvo para esse token. Abra o PWA com o mesmo token e deixe a sincronização concluir; depois toque em **Sincronizar**.
 - **Falha ao enviar sessão**: a sessão continua na fila local. Confira no app Zepp se o token está salvo, se a URL está correta e se a nuvem tem estado (o envio não cria estado do zero). No PWA, resolva qualquer conflito pendente e sincronize; depois use **Mais → Sincronizar**.
-- **`CHECK_CLOUD`/`GET_SNAPSHOT` falhando em ~3 s**: em algumas versões do app Zepp o `fetch` do Side Service abortava a requisição cedo sem um `timeout` explícito. A partir da `0.4.1`, o cliente envia `timeout: 20000` nas requisições à nuvem; se ainda falhar, confira os logs `[meu-treino][side]` para ver se o erro é de rede/DNS ou de token.
+- **`Rede: Invalid Request` após atualizar o preview**: em teste, instalar um preview por cima de outro deixou resíduo e provocou esse erro de rede. Desinstale o app anterior no relógio antes de instalar o novo preview; a `0.4.1` foi validada com instalação limpa. A partir da `0.4.2`, os erros de rede também registram nos logs `[meu-treino][side]` o campo `detail` (`name`, `code`, `message`), além do texto exibido no relógio.
 - **Ajustes não aparecem no histórico do PWA**: o relógio envia apenas sessões concluídas; treinos em andamento (`comp_active`) e descartados não vão para a nuvem nem mexem em `cur`.
 - **BLE/Nuvem mostram `not a function`**: reinstale o preview da versão `0.1.1` ou mais recente. As versões anteriores usavam `@zeppos/zml`, que chama `hmApp.onMessage`/`postMessage`, ausentes no Zepp OS 3.0 do Bip 5 Unity. O projeto agora usa o `MessageBuilder` oficial via `@zos/ble`.
 - **Timer não dispara**: confirme a versão `0.1.2` ou mais recente no app. A `0.1.1` usava `url: 'page/index.js'`, que não dispara; o correto é `url: 'page/index'`, sem extensão.

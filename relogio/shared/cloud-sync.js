@@ -26,8 +26,31 @@ function errorText(error) {
   return String(error.message || error.errMsg || error)
 }
 
+function errorDetail(error) {
+  if (!error) return 'erro desconhecido'
+  if (typeof error === 'string') return error
+  const parts = []
+  if (error.name) parts.push('name=' + error.name)
+  if (error.code !== undefined) parts.push('code=' + error.code)
+  if (error.message) parts.push('message=' + error.message)
+  else if (error.errMsg) parts.push('errMsg=' + error.errMsg)
+  if (!parts.length) {
+    try {
+      parts.push(JSON.stringify(error))
+    } catch (e) {
+      parts.push(String(error))
+    }
+  }
+  return parts.join(' | ')
+}
+
 function networkError(error) {
-  return { ok: false, network: true, error: 'Rede: ' + errorText(error) }
+  return {
+    ok: false,
+    network: true,
+    error: 'Rede: ' + errorText(error),
+    detail: errorDetail(error),
+  }
 }
 
 async function requestJson(fetchImpl, apiUrl, token, method, path, payload) {
