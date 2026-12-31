@@ -1,0 +1,64 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 20991,
+    "appName": "Meu Treino",
+    "appType": "app",
+    "version": {
+      "code": 9,
+      "name": "0.4.0"
+    },
+    "icon": "icon.png",
+    "vender": "bruno",
+    "description": "Companion de treino e descanso no relogio, com snapshot e envio de sessoes"
+  },
+  "permissions": [
+    "data:os.device.info",
+    "device:os.local_storage",
+    "device:os.alarm"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "3.0.0",
+      "target": "3.0.0",
+      "minVersion": "3.0"
+    }
+  },
+  "targets": {
+    "320x380-amazfit-bip-5-unity": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/index"
+          ]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        },
+        "setting": {
+          "path": "setting/index"
+        }
+      },
+      "platforms": [
+        {
+          "name": "KunlunW",
+          "deviceSource": 8782081
+        },
+        {
+          "name": "KunlunWA",
+          "deviceSource": 8782088
+        }
+      ],
+      "designWidth": 320
+    }
+  },
+  "i18n": {
+    "pt-BR": {
+      "appName": "Meu Treino"
+    },
+    "en-US": {
+      "appName": "Meu Treino"
+    }
+  },
+  "defaultLanguage": "pt-BR"
+}
