@@ -49,7 +49,7 @@ Princípios de projeto:
 | Fase 2 | Fichas, treinos dinâmicos (criar, renomear, colorir, mover, reordenar, remover), migração automática | Concluída, publicada |
 | Fase 3 | Interface Material Design 3 completa: modularização, casca responsiva, rotas, home, treino, editores, histórico, páginas e refino desktop | Concluída (validada no navegador) |
 | Relógio — Entrega 1 | Companion Zepp OS 3.0 para Amazfit Bip 5 Unity: projeto, Side Service, configurações e tela de diagnóstico | Concluída (validada no Bip 5 Unity) |
-| Relógio — Entrega 2 | Snapshot somente leitura, execução de treino e descanso, fila local e envio idempotente de sessões | Em validação no Bip 5 Unity |
+| Relógio — Entrega 2 | Snapshot somente leitura, execução de treino e descanso, fila local e envio idempotente de sessões | Concluída (validada no Bip 5 Unity) |
 
 A Fase 3 alterou apenas a interface. Modelo de dados, API e regras de sincronização permaneceram inalterados.
 
@@ -333,7 +333,7 @@ O diretório [`relogio/`](relogio/README.md) contém o app companion para o **Am
 - O relógio não acessa a internet diretamente: o Side Service roda no celular (app Zepp) e fala com o Worker existente.
 - O token fica somente no celular, configurado na página de configurações do companion, e nunca é enviado ao relógio.
 - A **Entrega 1** foi validada no Bip 5 Unity (versão `0.1.2`): tela de diagnóstico com vibração, timer de 10 s com tela apagada, persistência/capacidade do `localStorage`, comunicação BLE com o Side Service (MessageBuilder oficial) e teste de `GET /state` no Worker (`404` = token válido, estado ainda vazio).
-- A **Entrega 2** (`0.2.0`, com correção de envio/logs na `0.2.1`, UI de teste na `0.2.2` e reestruturação de UX na `0.3.0`, refinamento de layout na `0.3.1` e alertas em tela cheia + `Finalizar` no menu do treino na `0.4.0`, timeout explícito de 20 s no `fetch` na `0.4.1` (validada em instalação limpa) e melhoria dos logs de erro de rede na `0.4.2`) adiciona: snapshot somente leitura `{ rev, syncAt, plan, treinos, fichas, last }` (sem `hist`, `cur`, descrições ou alternativas); escolha e execução de treino no relógio; descanso com presets e alarme persistente; resumo; fila local de sessões concluídas; envio via `GET /state` → append idempotente em `hist` por `d` → atualização de `last` com as regras do PWA → limite de 200 → `PUT /state` com `baseRev` e retry em `409`. O `cur` do PWA não é compartilhado; conflitos continuam sendo resolvidos manualmente no PWA.
+- A **Entrega 2** (`0.2.0`, com correção de envio/logs na `0.2.1`, UI de teste na `0.2.2` e reestruturação de UX na `0.3.0`, refinamento de layout na `0.3.1` e alertas em tela cheia + `Finalizar` no menu do treino na `0.4.0`, timeout explícito de 20 s no `fetch` na `0.4.1` e melhoria dos logs de erro de rede na `0.4.2`) foi validada no Bip 5 Unity e adiciona: snapshot somente leitura `{ rev, syncAt, plan, treinos, fichas, last }` (sem `hist`, `cur`, descrições ou alternativas); escolha e execução de treino no relógio; descanso com presets e alarme persistente; resumo; fila local de sessões concluídas; envio via `GET /state` → append idempotente em `hist` por `d` → atualização de `last` com as regras do PWA → limite de 200 → `PUT /state` com `baseRev` e retry em `409`. O `cur` do PWA não é compartilhado; conflitos continuam sendo resolvidos manualmente no PWA.
 - Instalação de desenvolvimento, configuração do token, formato do snapshot/sessão e roteiro de validação passo a passo estão em [`relogio/README.md`](relogio/README.md).
 
 ## 16. Licença

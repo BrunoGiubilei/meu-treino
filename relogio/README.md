@@ -6,7 +6,7 @@ O relógio faz apenas **execução do treino e descanso**. A ficha e a última c
 
 ## Estado atual (versão 0.4.2)
 
-A base técnica da **Entrega 1** (validada na `0.1.2`) continua disponível em **Diagnóstico**. A `0.2.0` adicionou o fluxo real do companion, a `0.2.1` corrigiu o envio do `GET_SNAPSHOT`/logs e a `0.2.2` adicionou a tela **Logs recentes**. A `0.3.0` reestruturou a interface para uso na academia, a `0.3.1` refinou o layout (margens seguras, casinha no menu) a `0.4.0` adicionou alertas em tela cheia para status/progresso/decisões e a ação **Finalizar** no menu do treino, a `0.4.1` adicionou timeout explícito de 20 s no `fetch` do Side Service (validada em instalação limpa no Bip 5 Unity) e a `0.4.2` melhorou o registro dos erros de rede com o detalhe do erro (`name`, `code`, `message`) nos logs do Side Service.
+A base técnica da **Entrega 1** (validada na `0.1.2`) continua disponível em **Diagnóstico**. A `0.2.0` adicionou o fluxo real do companion, a `0.2.1` corrigiu o envio do `GET_SNAPSHOT`/logs e a `0.2.2` adicionou a tela **Logs recentes**. A `0.3.0` reestruturou a interface para uso na academia, a `0.3.1` refinou o layout (margens seguras, casinha no menu) a `0.4.0` adicionou alertas em tela cheia para status/progresso/decisões e a ação **Finalizar** no menu do treino, a `0.4.1` adicionou timeout explícito de 20 s no `fetch` do Side Service e a `0.4.2` melhorou o registro dos erros de rede com o detalhe do erro (`name`, `code`, `message`) nos logs do Side Service. A `0.4.2` foi validada no Bip 5 Unity em instalação limpa.
 
 - **Sincronizar**: o Side Service lê `GET /state` e devolve ao relógio um snapshot somente leitura; a mesma ação envia sessões pendentes. A ficha é editada somente no PWA; o relógio apenas consome o snapshot.
 - **Escolher treino**: lista os treinos das fichas em botões grandes (até 3 por página) e mostra quantos exercícios cada um tem.
@@ -228,7 +228,13 @@ Testar um passo por vez, relatando o resultado antes de avançar:
 - **403 na nuvem**: o Worker rejeita qualquer requisição com `Origin` fora de `ALLOWED_ORIGINS`. O Side Service normalmente não envia `Origin`; se o ambiente Zepp enviar, será preciso ajustar o Worker.
 - **Build sem scripts de instalação**: se `sharp`/`esbuild` reclamarem, verifique `npm config get allow-scripts` e reinstale as dependências.
 
-## Resultados da validação no relógio (2026-12-30, versão 0.1.2)
+## Resultados da validação no relógio (2026-12-30, versão 0.4.2)
+
+- **Entrega 2 (0.2.0 a 0.4.2)**: validada no Bip 5 Unity em instalação limpa (desinstalando a versão anterior antes de instalar o preview). Foram confirmados o fluxo de sincronização da ficha, execução do treino, descanso com alarme, alertas em tela cheia, ação **Finalizar** no menu do treino, fila local e envio de sessões.
+- **Sync da ficha**: o timeout explícito de 20 s no `fetch` do Side Service (`0.4.1`) e o registro de `detail` nos erros de rede (`0.4.2`) funcionaram no dispositivo.
+- **Atualização de preview**: instalar um preview por cima de outro deixou resíduo e provocou `Rede: Invalid Request`; o fluxo correto é desinstalar a versão anterior antes de instalar o preview novo.
+
+### Resultados da validação da Entrega 1 (2026-12-30, versão 0.1.2)
 
 - **Abertura**: app abre com título, hora, contador de aberturas e os cinco botões.
 - **Vibrar**: vibração curta, com parada automática.
@@ -246,7 +252,6 @@ Problemas encontrados e corrigidos durante a validação:
 
 ## Limitações desta entrega
 
-- A validação no relógio da `0.2.0` (snapshot, execução, descanso e envio de sessões) ainda será feita passo a passo.
 - O relógio não edita ficha, alternativas, descrições, cardio (`cm`/`ck`) nem o treino em andamento do PWA; ele executa o treino escolhido e envia apenas sessões concluídas.
 - A camada de mensagens usa o `MessageBuilder` oficial (`shared/message*.js`) e o Side Service chama `fetch` diretamente; não há backend novo nesta entrega.
-- O `appId` `20991` é provisório para preview; ajuste-o antes de publicar na loja Zepp.
+- O `appId` `20991` é provisório e usado apenas para previews de desenvolvimento; não há plano de publicação na loja Zepp.
